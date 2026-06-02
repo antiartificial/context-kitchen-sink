@@ -11,7 +11,7 @@ RUN CGO_ENABLED=0 go build -ldflags "-X main.version=${VERSION}" -o playground .
 
 FROM node:22-alpine AS web
 WORKDIR /app/frontend
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 RUN corepack enable && pnpm install --frozen-lockfile
 COPY frontend/ .
 RUN pnpm build

@@ -20,22 +20,57 @@ type platformFeature struct {
 func (s *Server) handlePlatformStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"playground":        "context-kitchen-sink",
-		"contextdb_version": "v0.108.0",
+		"contextdb_version": "v1.0.0",
 		"updated_at":        time.Now().UTC(),
-		"summary":           "The playground is current for scenarios, source credibility, contradiction workflows, agent memory, auditor epistemics, and DSL exploration. Newer reliability and acquisition surfaces are exposed here as guided system checks.",
+		"summary":           "Interactive playground running on ContextDB v1.0.0: scenarios, multi-source credibility, contradictions, agent memory, auditor epistemics, Pipe/CQL DSL with token-budgeted retrieval, acquisition previews, and explain-rank.",
 		"features": []platformFeature{
 			{"Scenario explorer", "live", "Side-by-side examples for temporal knowledge, source trust, contradictions, provenance, erasure, and gaps.", "Scenarios"},
 			{"Newsroom credibility", "live", "Multi-source claim writes, validation/refutation, source trust, and conflict surfacing.", "Newsroom"},
 			{"Agent memory", "live", "Memory decay, recency, utility scoring, and noise resistance examples.", "Agent Memory"},
-			{"Auditor epistemics", "live", "Narratives, belief diff, knowledge gaps, calibration, retraction, erasure, and active learning.", "Auditor"},
-			{"DSL REPL", "live", "Pipe and CQL parsing/execution with rerank syntax examples.", "DSL REPL"},
-			{"Acquisition dry-run", "live", "Connector-specific dry-run preview using the current acquisition planner and payload hash contract.", "System"},
-			{"Acquisition receipts", "live", "Receipt and retry endpoints are wired for executed connector attempts; dry-run mode intentionally creates no receipts.", "System"},
-			{"Explain-rank", "live", "Compares two seeded auditor claims with current score-factor and graph-evidence explanations.", "System"},
-			{"Admin dashboard", "external", "The full Svelte metrics/ranking/debugger dashboard lives in the contextdb server on observe port 7702.", "contextdb"},
-			{"Release health", "external", "Schema catalog, closure bundle, ranking baseline, Docker/Postgres, and durability gates are tracked in the main contextdb repo.", "contextdb"},
+			{"Auditor epistemics", "live", "Narratives, canonical provenance chains, belief diff, knowledge gaps, calibration, retraction, GDPR erasure, and active learning.", "Auditor"},
+			{"DSL REPL + Token Budgets", "live", "Pipe and CQL parsing, WHERE predicate filtering, counterfactual EXCLUDE SOURCES, and RetrieveBudgeted max_tokens packing.", "DSL REPL"},
+			{"Token-budgeted retrieval", "live", "Packs ranked claims into an explicit token budget with tokens_used, omitted_count, and counting_method accounting.", "System"},
+			{"Acquisition dry-run", "live", "Connector-specific dry-run preview with SSRF-protected outbound validation and source allow-lists.", "System"},
+			{"Acquisition receipts", "live", "Append-only receipt and retry guidance endpoints for executed connector attempts.", "System"},
+			{"Explain-rank", "live", "Compares two seeded auditor claims with weighted score-factor deltas and graph support evidence.", "System"},
+			{"Admin dashboard & RBAC", "external", "Full Svelte metrics, Operations (review queue, acquisition approvals, recovery, time travel), and belief debugger on observe port 7702.", "contextdb"},
+			{"Postgres pgvector & snapshots", "external", "Native pgvector <=> SQL search, pg_trgm lexical indexing, advisory-locked migrations, and lossless all-version NDJSON snapshots.", "contextdb"},
 		},
 	})
+}
+
+func (s *Server) handlePlatformBudgetedRetrieve(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Namespace string `json:"namespace"`
+		Text      string `json:"text"`
+		MaxTokens int    `json:"max_tokens"`
+		TopK      int    `json:"top_k"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if req.Namespace == "" {
+		req.Namespace = "auditor"
+	}
+	if req.Text == "" {
+		req.Text = "Drug X efficacy adverse events dosage"
+	}
+	if req.MaxTokens <= 0 {
+		req.MaxTokens = 60
+	}
+	if req.TopK <= 0 {
+		req.TopK = 10
+	}
+
+	ns := s.db.Namespace(req.Namespace, advanced.ModeBeliefSystem)
+	envelope, err := ns.RetrieveBudgeted(r.Context(), client.RetrieveRequest{
+		Text:      req.Text,
+		TopK:      req.TopK,
+		MaxTokens: req.MaxTokens,
+	})
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, envelope)
 }
 
 func (s *Server) handlePlatformAcquisitionPreview(w http.ResponseWriter, r *http.Request) {

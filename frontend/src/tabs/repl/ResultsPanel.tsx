@@ -75,6 +75,13 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
               {formatTime(result.execute_time_us)})
             </span>
           </div>
+          {result.token_budget && result.token_budget > 0 && (
+            <span className="rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-0.5 text-xs text-indigo-300">
+              Budget {result.tokens_used ?? 0}/{result.token_budget} tokens
+              {result.omitted_count ? ` · ${result.omitted_count} omitted` : ''}
+              {result.counting_method ? ` · ${result.counting_method}` : ''}
+            </span>
+          )}
         </div>
 
         {/* View toggle */}

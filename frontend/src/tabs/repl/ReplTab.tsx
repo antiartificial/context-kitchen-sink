@@ -84,6 +84,14 @@ const EXAMPLE_GROUPS: ExampleGroup[] = [
         description: "Pharma trial claims about drug effectiveness from 5 sources",
       },
       {
+        label: "Auditor: high-trust efficacy",
+        query: 'search "efficacy" | where confidence >= 0.85 | weight confidence:high | top 5',
+        syntax: "pipe",
+        namespace: "auditor",
+        mode: "belief_system",
+        description: "v1.0.0 FilterClientResults: keep only high-confidence clinical trial and meta-analysis claims",
+      },
+      {
         label: "Auditor: side effects",
         query: 'search "adverse reaction side effect" | top 10',
         syntax: "pipe",
@@ -97,6 +105,14 @@ const EXAMPLE_GROUPS: ExampleGroup[] = [
     group: "CQL Syntax",
     description: "SQL-like queries: FIND ... WHERE ... WEIGHT ... LIMIT",
     items: [
+      {
+        label: "Auditor: counterfactual exclude",
+        query: 'FIND "efficacy" EXCLUDE SOURCES "study:withdrawn-2023" WEIGHT confidence=high LIMIT 5',
+        syntax: "cql",
+        namespace: "auditor",
+        mode: "belief_system",
+        description: "Counterfactual query: exclude the retracted study at query time",
+      },
       {
         label: "REPL: Renaissance art",
         query: 'FIND "Renaissance Leonardo Mona Lisa" WHERE confidence > 0.5 WEIGHT similarity=high LIMIT 5',
@@ -138,6 +154,7 @@ export default function ReplTab() {
   const [syntax, setSyntax] = useState<'pipe' | 'cql'>('pipe');
   const [namespace, setNamespace] = useState('repl');
   const [mode, setMode] = useState('general');
+  const [maxTokens, setMaxTokens] = useState<string>('');
   const [result, setResult] = useState<ReplResult | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
@@ -150,11 +167,13 @@ export default function ReplTab() {
     setParseError(null);
 
     try {
+      const parsedBudget = parseInt(maxTokens, 10);
       const response = await api.post<ReplResult>('/repl/execute', {
         query: normalizeSingleLine(query),
         syntax,
         namespace,
         mode,
+        ...(parsedBudget > 0 ? { max_tokens: parsedBudget } : {}),
       });
       setResult(response);
     } catch (error: any) {
@@ -204,6 +223,17 @@ export default function ReplTab() {
             onNamespaceChange={setNamespace}
             onModeChange={setMode}
           />
+          <label className="flex items-center gap-1.5 text-xs text-gray-400">
+            <span>Token budget</span>
+            <input
+              type="number"
+              min={0}
+              placeholder="off"
+              value={maxTokens}
+              onChange={(e) => setMaxTokens(e.target.value)}
+              className="w-20 rounded border border-gray-700 bg-gray-900 px-2 py-1 text-xs text-gray-100 placeholder:text-gray-600"
+            />
+          </label>
         </div>
       </div>
 

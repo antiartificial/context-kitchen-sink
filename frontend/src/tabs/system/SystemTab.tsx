@@ -30,6 +30,7 @@ export default function SystemTab() {
   const [preview, setPreview] = useState<unknown>(null);
   const [receipts, setReceipts] = useState<unknown>(null);
   const [explainRank, setExplainRank] = useState<unknown>(null);
+  const [budgeted, setBudgeted] = useState<unknown>(null);
   const [busyAction, setBusyAction] = useState("");
 
   const loadStatus = async () => {
@@ -82,6 +83,16 @@ export default function SystemTab() {
       }));
     });
 
+  const runBudgetedRetrieve = () =>
+    runAction("budgeted", async () => {
+      setBudgeted(await api.post("/platform/budgeted-retrieve", {
+        namespace: "auditor",
+        text: "Drug X efficacy adverse events dosage",
+        max_tokens: 60,
+        top_k: 10,
+      }));
+    });
+
   if (loading) {
     return (
       <div className="flex items-center gap-3 text-sm text-gray-400">
@@ -123,7 +134,15 @@ export default function SystemTab() {
         ))}
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-3">
+      <section className="grid gap-4 xl:grid-cols-2">
+        <ActionPanel
+          title="Token-Budgeted Retrieval (v1.0.0)"
+          description="Pack ranked auditor claims into a 60-token LLM budget with tokens_used and omitted_count accounting."
+          action="Run Budgeted Retrieve"
+          busy={busyAction === "budgeted"}
+          onClick={runBudgetedRetrieve}
+          data={budgeted}
+        />
         <ActionPanel
           title="Acquisition Dry-Run"
           description="Preview connector payloads, source allow-lists, and payload hashes without writing nodes."

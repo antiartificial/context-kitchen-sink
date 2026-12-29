@@ -69,6 +69,7 @@ func NewRouter(db *client.DB, password string) http.Handler {
 
 	// Current platform surface
 	protected.HandleFunc("GET /api/platform/status", s.handlePlatformStatus)
+	protected.HandleFunc("POST /api/platform/budgeted-retrieve", s.handlePlatformBudgetedRetrieve)
 	protected.HandleFunc("POST /api/platform/acquisition-preview", s.handlePlatformAcquisitionPreview)
 	protected.HandleFunc("GET /api/platform/acquisition-receipts", s.handlePlatformAcquisitionReceipts)
 	protected.HandleFunc("POST /api/platform/explain-rank", s.handlePlatformExplainRank)

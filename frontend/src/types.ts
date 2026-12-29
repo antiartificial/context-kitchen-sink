@@ -250,6 +250,13 @@ export interface ReplResultNode {
   confidence_score: number;
   recency_score: number;
   utility_score: number;
+  score_breakdown?: {
+    similarity: number;
+    confidence: number;
+    recency: number;
+    utility: number;
+  };
+  retrieval_source?: string;
   source_id: string;
   valid_from: string;
 }
@@ -263,6 +270,11 @@ export interface ReplResult {
   parse_time_us: number;
   execute_time_us: number;
   total_results: number;
+  token_budget?: number;
+  tokens_used?: number;
+  counting_method?: string;
+  omitted_count?: number;
+  truncated?: boolean;
 }
 
 export interface AuthCheckResponse {

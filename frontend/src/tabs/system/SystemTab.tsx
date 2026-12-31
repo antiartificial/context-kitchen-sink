@@ -31,6 +31,10 @@ export default function SystemTab() {
   const [receipts, setReceipts] = useState<unknown>(null);
   const [explainRank, setExplainRank] = useState<unknown>(null);
   const [budgeted, setBudgeted] = useState<unknown>(null);
+  const [branchDemo, setBranchDemo] = useState<unknown>(null);
+  const [virtualView, setVirtualView] = useState<unknown>(null);
+  const [policyDemo, setPolicyDemo] = useState<unknown>(null);
+  const [auditReport, setAuditReport] = useState<unknown>(null);
   const [busyAction, setBusyAction] = useState("");
 
   const loadStatus = async () => {
@@ -93,6 +97,34 @@ export default function SystemTab() {
       }));
     });
 
+  const runBranchQuorumDemo = () =>
+    runAction("branch-quorum", async () => {
+      setBranchDemo(await api.post("/platform/branch-quorum-demo", {
+        quorum: 2,
+      }));
+    });
+
+  const runVirtualView = () =>
+    runAction("virtual-view", async () => {
+      setVirtualView(await api.post("/platform/virtual-view", {
+        text: "Drug efficacy policy deployment",
+        top_k: 6,
+      }));
+    });
+
+  const runGovernancePolicy = () =>
+    runAction("governance-policy", async () => {
+      setPolicyDemo(await api.post("/platform/governance-policy", {
+        content: "Escalation note for alice@example.com (phone 555-123-4567): review protocol compliance",
+        source_id: "compliance-bot",
+      }));
+    });
+
+  const runAuditVerify = () =>
+    runAction("audit-verify", async () => {
+      setAuditReport(await api.get("/platform/audit-verify"));
+    });
+
   if (loading) {
     return (
       <div className="flex items-center gap-3 text-sm text-gray-400">
@@ -135,6 +167,38 @@ export default function SystemTab() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
+        <ActionPanel
+          title="Multi-Agent Branch Quorum (v1.7.0)"
+          description="Stage a claim in a branch, block below quorum (2), collect peer endorsement, and promote atomically."
+          action="Run Quorum Demo"
+          busy={busyAction === "branch-quorum"}
+          onClick={runBranchQuorumDemo}
+          data={branchDemo}
+        />
+        <ActionPanel
+          title="Cross-Namespace Virtual View (v1.7.0)"
+          description="Query layered auditor (1.5x), newsroom (1.1x), and agent (0.9x) namespaces through one weighted read view."
+          action="Query Virtual View"
+          busy={busyAction === "virtual-view"}
+          onClick={runVirtualView}
+          data={virtualView}
+        />
+        <ActionPanel
+          title="Governance Policy & PII Redaction (v1.5.0)"
+          description="Apply declarative TTL, source allow-list, and PII redaction rules to a sandbox namespace and inspect the redacted claim."
+          action="Run Policy & PII Demo"
+          busy={busyAction === "governance-policy"}
+          onClick={runGovernancePolicy}
+          data={policyDemo}
+        />
+        <ActionPanel
+          title="Audit Hash-Chain Verification (v1.3.0)"
+          description="Verify the tamper-evident SHA-256 hash chain over auditor namespace events."
+          action="Verify Audit Chain"
+          busy={busyAction === "audit-verify"}
+          onClick={runAuditVerify}
+          data={auditReport}
+        />
         <ActionPanel
           title="Token-Budgeted Retrieval (v1.0.0)"
           description="Pack ranked auditor claims into a 60-token LLM budget with tokens_used and omitted_count accounting."

@@ -19,22 +19,25 @@ type platformFeature struct {
 
 func (s *Server) handlePlatformStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
-		"playground":        "context-kitchen-sink",
-		"contextdb_version": "v1.0.0",
+		"playground":        "context-kitchen-sink v2.0.0",
+		"contextdb_version": "v1.7.0",
 		"updated_at":        time.Now().UTC(),
-		"summary":           "Interactive playground running on ContextDB v1.0.0: scenarios, multi-source credibility, contradictions, agent memory, auditor epistemics, Pipe/CQL DSL with token-budgeted retrieval, acquisition previews, and explain-rank.",
+		"summary":           "Interactive v2.0.0 playground running on ContextDB v1.7.0: scenarios, multi-source credibility, contradictions, agent memory, auditor epistemics, Pipe/CQL DSL with token-budgeted retrieval, multi-agent quorum branches, weighted cross-namespace virtual views, declarative governance policies with PII redaction, and hash-chained audit verification.",
 		"features": []platformFeature{
 			{"Scenario explorer", "live", "Side-by-side examples for temporal knowledge, source trust, contradictions, provenance, erasure, and gaps.", "Scenarios"},
 			{"Newsroom credibility", "live", "Multi-source claim writes, validation/refutation, source trust, and conflict surfacing.", "Newsroom"},
 			{"Agent memory", "live", "Memory decay, recency, utility scoring, and noise resistance examples.", "Agent Memory"},
 			{"Auditor epistemics", "live", "Narratives, canonical provenance chains, belief diff, knowledge gaps, calibration, retraction, GDPR erasure, and active learning.", "Auditor"},
 			{"DSL REPL + Token Budgets", "live", "Pipe and CQL parsing, WHERE predicate filtering, counterfactual EXCLUDE SOURCES, and RetrieveBudgeted max_tokens packing.", "DSL REPL"},
+			{"Multi-agent branch quorum", "live", "Staged memory branch writes, deduplicated agent endorsements, quorum-gated promotion, and review queue escalation.", "System"},
+			{"Cross-namespace virtual views", "live", "Weighted layered retrieval across auditor, newsroom, and agent namespaces with fingerprint deduplication and token budgets.", "System"},
+			{"Governance policy & PII redaction", "live", "Declarative namespace TTL, source allow-lists, ABAC tags, and automatic ingest-time PII redaction.", "System"},
+			{"Tamper-evident audit chain", "live", "SHA-256 hash-chained audit log verification across write, feedback, and branch promotion events.", "System"},
 			{"Token-budgeted retrieval", "live", "Packs ranked claims into an explicit token budget with tokens_used, omitted_count, and counting_method accounting.", "System"},
-			{"Acquisition dry-run", "live", "Connector-specific dry-run preview with SSRF-protected outbound validation and source allow-lists.", "System"},
-			{"Acquisition receipts", "live", "Append-only receipt and retry guidance endpoints for executed connector attempts.", "System"},
+			{"Acquisition dry-run & receipts", "live", "Connector-specific dry-run preview with SSRF-protected outbound validation, receipts, and retry guidance.", "System"},
 			{"Explain-rank", "live", "Compares two seeded auditor claims with weighted score-factor deltas and graph support evidence.", "System"},
-			{"Admin dashboard & RBAC", "external", "Full Svelte metrics, Operations (review queue, acquisition approvals, recovery, time travel), and belief debugger on observe port 7702.", "contextdb"},
-			{"Postgres pgvector & snapshots", "external", "Native pgvector <=> SQL search, pg_trgm lexical indexing, advisory-locked migrations, and lossless all-version NDJSON snapshots.", "contextdb"},
+			{"MCP server, SSE & Admin UI v2", "external", "Native stdio/HTTP MCP server, live SSE/gRPC belief streams, Graph Explorer, Live DSL Workbench, and Quarantine Triage on observe port 7702.", "contextdb"},
+			{"Enterprise KMS, OIDC & Postgres scale", "external", "OIDC/JWKS auth, dynamic API keys, AWS/GCP/Vault/Local KMS DEK rotation, BM25 + HTTP reranker, read-replica routing, and Badger int8 quantization.", "contextdb"},
 		},
 	})
 }

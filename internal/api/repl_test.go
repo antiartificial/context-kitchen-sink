@@ -42,8 +42,8 @@ func TestReplExecuteFiltersAndTokenBudgets(t *testing.T) {
 	if err := json.Unmarshal(statusW.Body.Bytes(), &statusResp); err != nil {
 		t.Fatal(err)
 	}
-	if statusResp["contextdb_version"] != "v1.0.0" {
-		t.Fatalf("expected contextdb_version v1.0.0, got %v", statusResp["contextdb_version"])
+	if statusResp["contextdb_version"] != "v1.7.0" {
+		t.Fatalf("expected contextdb_version v1.7.0, got %v", statusResp["contextdb_version"])
 	}
 
 	// 2. REPL CQL counterfactual query with max_tokens enforces both EXCLUDE SOURCES and budget.

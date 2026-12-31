@@ -73,6 +73,10 @@ func NewRouter(db *client.DB, password string) http.Handler {
 	protected.HandleFunc("POST /api/platform/acquisition-preview", s.handlePlatformAcquisitionPreview)
 	protected.HandleFunc("GET /api/platform/acquisition-receipts", s.handlePlatformAcquisitionReceipts)
 	protected.HandleFunc("POST /api/platform/explain-rank", s.handlePlatformExplainRank)
+	protected.HandleFunc("POST /api/platform/branch-quorum-demo", s.handlePlatformBranchQuorumDemo)
+	protected.HandleFunc("POST /api/platform/virtual-view", s.handlePlatformVirtualView)
+	protected.HandleFunc("POST /api/platform/governance-policy", s.handlePlatformGovernancePolicy)
+	protected.HandleFunc("GET /api/platform/audit-verify", s.handlePlatformAuditVerify)
 
 	mux.Handle("/api/", s.authMiddleware(protected))
 

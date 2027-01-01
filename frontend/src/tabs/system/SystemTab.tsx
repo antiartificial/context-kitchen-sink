@@ -35,6 +35,9 @@ export default function SystemTab() {
   const [virtualView, setVirtualView] = useState<unknown>(null);
   const [policyDemo, setPolicyDemo] = useState<unknown>(null);
   const [auditReport, setAuditReport] = useState<unknown>(null);
+  const [sleepDemo, setSleepDemo] = useState<unknown>(null);
+  const [aliasDemo, setAliasDemo] = useState<unknown>(null);
+  const [docDemo, setDocDemo] = useState<unknown>(null);
   const [busyAction, setBusyAction] = useState("");
 
   const loadStatus = async () => {
@@ -125,6 +128,27 @@ export default function SystemTab() {
       setAuditReport(await api.get("/platform/audit-verify"));
     });
 
+  const runSleepConsolidate = () =>
+    runAction("sleep-consolidate", async () => {
+      setSleepDemo(await api.post("/platform/sleep-consolidate", {
+        archive_originals: false,
+      }));
+    });
+
+  const runEntityAliases = () =>
+    runAction("entity-aliases", async () => {
+      setAliasDemo(await api.post("/platform/entity-aliases", {
+        erase: true,
+      }));
+    });
+
+  const runIngestDocument = () =>
+    runAction("ingest-document", async () => {
+      setDocDemo(await api.post("/platform/ingest-document", {
+        max_chars: 180,
+      }));
+    });
+
   if (loading) {
     return (
       <div className="flex items-center gap-3 text-sm text-gray-400">
@@ -167,6 +191,30 @@ export default function SystemTab() {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-2">
+        <ActionPanel
+          title="Sleep Consolidation (v1.9.0)"
+          description="Seed a cluster of episodic ward telemetry observations and distill them into a semantic summary node linked via derived_from edges."
+          action="Run Sleep Consolidation"
+          busy={busyAction === "sleep-consolidate"}
+          onClick={runSleepConsolidate}
+          data={sleepDemo}
+        />
+        <ActionPanel
+          title="Canonical Entity Aliases & GDPR Erasure (v1.9.0)"
+          description="Register aliases ('Dr. A. Vance', 'alice@vance.med') under one canonical entity, tag claims automatically, and execute alias-expanded GDPR erasure."
+          action="Run Entity Alias & Erasure Demo"
+          busy={busyAction === "entity-aliases"}
+          onClick={runEntityAliases}
+          data={aliasDemo}
+        />
+        <ActionPanel
+          title="Structured Document Chunking & Citations (v1.9.0)"
+          description="Chunk a multi-section Markdown clinical protocol into linked graph nodes with exact byte-offset and section provenance spans."
+          action="Ingest & Chunk Document"
+          busy={busyAction === "ingest-document"}
+          onClick={runIngestDocument}
+          data={docDemo}
+        />
         <ActionPanel
           title="Multi-Agent Branch Quorum (v1.7.0)"
           description="Stage a claim in a branch, block below quorum (2), collect peer endorsement, and promote atomically."

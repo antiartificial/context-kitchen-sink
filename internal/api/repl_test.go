@@ -12,7 +12,7 @@ import (
 )
 
 func TestReplExecuteFiltersAndTokenBudgets(t *testing.T) {
-	db := client.MustOpen(client.Options{VectorDimensions: 128})
+	db := client.MustOpen(client.Options{})
 	defer db.Close()
 	if err := seed.SeedAll(db); err != nil {
 		t.Fatalf("seed failed: %v", err)
@@ -42,8 +42,8 @@ func TestReplExecuteFiltersAndTokenBudgets(t *testing.T) {
 	if err := json.Unmarshal(statusW.Body.Bytes(), &statusResp); err != nil {
 		t.Fatal(err)
 	}
-	if statusResp["contextdb_version"] != "v1.7.0" {
-		t.Fatalf("expected contextdb_version v1.7.0, got %v", statusResp["contextdb_version"])
+	if statusResp["contextdb_version"] != "v3.0.1" {
+		t.Fatalf("expected contextdb_version v3.0.1, got %v", statusResp["contextdb_version"])
 	}
 
 	// 2. REPL CQL counterfactual query with max_tokens enforces both EXCLUDE SOURCES and budget.

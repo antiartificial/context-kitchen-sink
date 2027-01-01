@@ -13,7 +13,7 @@ import (
 )
 
 func TestPlatformV2Endpoints(t *testing.T) {
-	db := client.MustOpen(client.Options{VectorDimensions: 128})
+	db := client.MustOpen(client.Options{})
 	defer db.Close()
 	if err := seed.SeedAll(db); err != nil {
 		t.Fatalf("seed: %v", err)
@@ -45,9 +45,9 @@ func TestPlatformV2Endpoints(t *testing.T) {
 		return rec
 	}
 
-	// 1. Platform status reports v2.0.0 & v1.7.0.
+	// 1. Platform status reports v3.0.0 & v3.0.1.
 	rec := doReq(http.MethodGet, "/api/platform/status", nil)
-	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "v1.7.0") {
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "v3.0.1") {
 		t.Fatalf("status failed %d: %s", rec.Code, rec.Body.String())
 	}
 
@@ -93,5 +93,23 @@ func TestPlatformV2Endpoints(t *testing.T) {
 	rec = doReq(http.MethodGet, "/api/platform/audit-verify", nil)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("audit-verify failed %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 6. Sleep consolidation distills episodic cluster into a semantic summary node.
+	rec = doReq(http.MethodPost, "/api/platform/sleep-consolidate", map[string]any{"archive_originals": false})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Consolidated semantic memory") {
+		t.Fatalf("sleep-consolidate failed %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 7. Canonical entity aliases resolve on write and expand GDPR entity erasure across aliases.
+	rec = doReq(http.MethodPost, "/api/platform/entity-aliases", map[string]any{"erase": true})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"NodesRetracted":2`) {
+		t.Fatalf("entity-aliases failed %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 8. Document ingestion chunks multi-section Markdown with citation spans.
+	rec = doReq(http.MethodPost, "/api/platform/ingest-document", map[string]any{"max_chars": 150})
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "Hepatic Monitoring") {
+		t.Fatalf("ingest-document failed %d: %s", rec.Code, rec.Body.String())
 	}
 }

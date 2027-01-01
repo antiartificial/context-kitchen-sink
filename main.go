@@ -29,7 +29,7 @@ func main() {
 	}
 
 	log.Println("Opening embedded contextdb...")
-	db := client.MustOpen(client.Options{VectorDimensions: 128})
+	db := client.MustOpen(client.Options{})
 	defer db.Close()
 
 	log.Println("Seeding database...")
